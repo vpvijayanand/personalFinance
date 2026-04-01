@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}New Transfer - Finance Manager{% endblock %}
+{% block page_title %}New Fund Transfer{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">From Account *</label>
+                            <select class="form-select" name="from_account_id" required>
+                                <option value="">Select source</option>
+                                {% for acc in accounts %}
+                                <option value="{{ acc.id }}">{{ acc.bank_name }} ({{ acc.account_number_masked }}) - ₹{{ acc.current_balance|inr2 }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">To Account *</label>
+                            <select class="form-select" name="to_account_id" required>
+                                <option value="">Select destination</option>
+                                {% for acc in accounts %}
+                                <option value="{{ acc.id }}">{{ acc.bank_name }} ({{ acc.account_number_masked }}) - ₹{{ acc.current_balance|inr2 }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Amount (₹) *</label>
+                            <input type="number" step="0.01" class="form-control" name="amount" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Transfer Type</label>
+                            <select class="form-select" name="transfer_type">
+                                {% for t in transfer_types %}
+                                <option value="{{ t }}">{{ t }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Charges / Fees (₹)</label>
+                            <input type="number" step="0.01" class="form-control" name="charges" value="0">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-control" name="notes" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-arrow-left-right me-1"></i>Transfer</button>
+                        <a href="{{ url_for('transfers.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

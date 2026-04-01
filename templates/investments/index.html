@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Investments - Finance Manager{% endblock %}
+{% block page_title %}Investment Portfolio{% endblock %}
+
+{% block content %}
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="stat-label">Total Invested</div>
+                <div class="stat-value">₹{{ total_invested|inr }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="stat-label">Current Value</div>
+                <div class="stat-value">₹{{ total_current|inr }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="stat-label">Total P&L</div>
+                <div class="stat-value {% if total_pl >= 0 %}text-profit{% else %}text-loss{% endif %}">
+                    {% if total_pl >= 0 %}+{% endif %}₹{{ total_pl|inr }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form class="filter-group" method="GET">
+        <select class="form-select form-select-sm" name="type" style="width:auto;" onchange="this.form.submit()">
+            <option value="">All Types</option>
+            {% for t in investment_types %}
+            <option value="{{ t }}" {% if current_type == t %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+        </select>
+    </form>
+    <a href="{{ url_for('investments.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add Investment</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Qty/Units</th>
+                    <th>Buy Price</th>
+                    <th>Current Price</th>
+                    <th>Invested</th>
+                    <th>Current Value</th>
+                    <th>P&L</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inv in investments %}
+                <tr>
+                    <td>
+                        <strong>{{ inv.name }}</strong>
+                        {% if inv.symbol %}<br><small class="text-muted">{{ inv.symbol }}</small>{% endif %}
+                        {% if inv.investment_type == 'Private Chit' and inv.chit_organizer %}
+                        <br><small class="text-muted">By: {{ inv.chit_organizer }}</small>
+                        {% endif %}
+                    </td>
+                    <td><span class="badge bg-{{ 'warning text-dark' if inv.investment_type == 'Private Chit' else 'primary' }}">{{ inv.investment_type }}</span></td>
+                    <td>
+                        {% if inv.investment_type == 'Private Chit' %}
+                            {{ inv.months_paid or 0 }}/{{ inv.total_months or 0 }} mo
+                        {% else %}
+                            {{ inv.quantity or inv.units or '-' }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if inv.investment_type == 'Private Chit' %}
+                            ₹{{ inv.monthly_installment|inr }}/mo
+                        {% else %}
+                            ₹{{ inv.buy_price|inr2 }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if inv.investment_type == 'Private Chit' %}
+                            ₹{{ inv.chit_value|inr }}
+                            <br><small class="text-muted">Chit value</small>
+                        {% else %}
+                            ₹{{ inv.current_price|inr2 }}
+                        {% endif %}
+                    </td>
+                    <td>₹{{ inv.invested_value|inr }}</td>
+                    <td>₹{{ inv.current_value|inr }}</td>
+                    <td class="fw-bold {% if inv.profit_loss >= 0 %}text-profit{% else %}text-loss{% endif %}">
+                        {% if inv.profit_loss >= 0 %}+{% endif %}₹{{ inv.profit_loss|inr }}
+                        <br><small>({{ "{:.1f}".format(inv.profit_loss_pct) }}%)</small>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('investments.edit', inv_id=inv.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                        <form method="POST" action="{{ url_for('investments.delete', inv_id=inv.id) }}" class="d-inline">
+                            <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete?')"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if not investments %}
+<div class="text-center py-5">
+    <i class="bi bi-graph-up-arrow" style="font-size:3rem;color:#ccc;"></i>
+    <p class="text-muted mt-2">No investments tracked yet</p>
+    <a href="{{ url_for('investments.create') }}" class="btn btn-primary">Add Investment</a>
+</div>
+{% endif %}
+{% endblock %}

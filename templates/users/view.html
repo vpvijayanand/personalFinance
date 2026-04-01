@@ -1,57 +1,42 @@
 {% extends "base.html" %}
 
-{% block title %}User Profile - Flask Admin Dashboard{% endblock %}
+{% block title %}User Profile - Finance Manager{% endblock %}
+{% block page_title %}User Profile{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card">
-            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-                <h4 class="mb-0">User Profile</h4>
-                {% if current_user.is_admin and user.id != current_user.id %}
-                    <a href="{{ url_for('users.edit', user_id=user.id) }}" class="btn btn-warning btn-sm">Edit</a>
-                {% endif %}
-            </div>
-            <div class="card-body">
-                <div class="row mb-3">
+            <div class="card-body p-4">
+                <div class="row g-3">
                     <div class="col-md-6">
-                        <h6 class="text-muted">Username</h6>
-                        <p class="h5">{{ user.username }}</p>
+                        <label class="form-label text-muted">Username</label>
+                        <p class="fw-bold">{{ user.username }}</p>
                     </div>
                     <div class="col-md-6">
-                        <h6 class="text-muted">Email</h6>
-                        <p class="h5">{{ user.email }}</p>
-                    </div>
-                </div>
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <h6 class="text-muted">Role</h6>
-                        <p>
-                            {% if user.is_admin %}
-                                <span class="badge bg-danger">Administrator</span>
-                            {% else %}
-                                <span class="badge bg-secondary">Regular User</span>
-                            {% endif %}
-                        </p>
+                        <label class="form-label text-muted">Email</label>
+                        <p class="fw-bold">{{ user.email }}</p>
                     </div>
                     <div class="col-md-6">
-                        <h6 class="text-muted">Member Since</h6>
-                        <p>{{ user.created_at.strftime('%B %d, %Y at %H:%M') }}</p>
-                    </div>
-                </div>
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <h6 class="text-muted">Last Updated</h6>
-                        <p>{{ user.updated_at.strftime('%B %d, %Y at %H:%M') }}</p>
+                        <label class="form-label text-muted">Full Name</label>
+                        <p class="fw-bold">{{ user.full_name or '-' }}</p>
                     </div>
                     <div class="col-md-6">
-                        <h6 class="text-muted">User ID</h6>
-                        <p>#{{ user.id }}</p>
+                        <label class="form-label text-muted">Role</label>
+                        <p>{% if user.is_admin %}<span class="badge bg-danger">Admin</span>{% else %}<span class="badge bg-secondary">User</span>{% endif %}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Member Since</label>
+                        <p>{{ user.created_at.strftime('%B %d, %Y') }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Last Updated</label>
+                        <p>{{ user.updated_at.strftime('%B %d, %Y') if user.updated_at else '-' }}</p>
                     </div>
                 </div>
             </div>
             <div class="card-footer">
-                <a href="{{ url_for('users.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+                <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline-secondary">Back to Dashboard</a>
             </div>
         </div>
     </div>

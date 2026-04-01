@@ -3,132 +3,339 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Flask Admin Dashboard{% endblock %}</title>
+    <title>{% block title %}Personal Finance Manager{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
+        :root {
+            --sidebar-width: 260px;
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --success-color: #2ec4b6;
+            --danger-color: #e63946;
+            --warning-color: #f77f00;
+            --dark-bg: #1a1a2e;
+            --sidebar-bg: #16213e;
+        }
+        * { box-sizing: border-box; }
         body {
-            display: flex;
-            flex-direction: column;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
             min-height: 100vh;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow-x: hidden;
         }
-        
-        .navbar {
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        /* ── Sidebar ─────────────────────────────────── */
+        .sidebar {
+            position: fixed; top: 0; left: 0; bottom: 0;
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            color: #fff;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform .3s;
         }
-        
-        .navbar-brand {
-            font-weight: bold;
-            font-size: 1.5rem;
+        .sidebar .brand {
+            padding: 1.25rem 1rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(255,255,255,.08);
+            display: flex; align-items: center; gap: .5rem;
         }
-        
-        .container-main {
-            flex: 1;
-            padding: 2rem 0;
+        .sidebar .nav-section {
+            padding: .5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,.06);
         }
-        
-        .card {
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            border: none;
+        .sidebar .nav-section-title {
+            padding: .5rem 1rem;
+            font-size: .7rem;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: rgba(255,255,255,.4);
         }
-        
-        .btn-primary {
-            background-color: #667eea;
-            border-color: #667eea;
+        .sidebar .nav-link {
+            display: flex; align-items: center; gap: .6rem;
+            padding: .55rem 1rem;
+            color: rgba(255,255,255,.7);
+            text-decoration: none;
+            font-size: .875rem;
+            border-radius: 6px;
+            margin: 2px 8px;
+            transition: all .15s;
         }
-        
-        .btn-primary:hover {
-            background-color: #764ba2;
-            border-color: #764ba2;
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background: rgba(255,255,255,.1);
+            color: #fff;
         }
-        
-        .alert {
-            margin-top: 1rem;
+        .sidebar .nav-link i { font-size: 1rem; width: 20px; text-align: center; }
+        /* ── Top bar ─────────────────────────────────── */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
         }
-        
-        .table-responsive {
-            background: white;
-            border-radius: 0.25rem;
+        .topbar {
+            background: #fff;
+            padding: .75rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e5e7eb;
+            position: sticky; top: 0; z-index: 500;
         }
-        
-        .admin-badge {
-            background-color: #dc3545;
-            color: white;
-            padding: 0.25rem 0.75rem;
-            border-radius: 0.25rem;
-            font-size: 0.875rem;
+        .topbar .page-title { font-size: 1.1rem; font-weight: 600; margin: 0; }
+        /* ── Cards & Widgets ─────────────────────────── */
+        .content-area { padding: 1.5rem; }
+        .stat-card {
+            border: none; border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,.08);
+            transition: transform .15s;
         }
-        
-        footer {
-            background-color: rgba(0,0,0,0.1);
-            color: white;
-            text-align: center;
-            padding: 1rem;
-            margin-top: auto;
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.1); }
+        .stat-card .card-body { padding: 1.25rem; }
+        .stat-card .stat-icon {
+            width: 48px; height: 48px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; color: #fff;
         }
+        .stat-card .stat-value { font-size: 1.5rem; font-weight: 700; }
+        .stat-card .stat-label { font-size: .8rem; color: #6c757d; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+        .card-header { background: #fff; border-bottom: 1px solid #f0f0f0; font-weight: 600; }
+        .badge-pill { border-radius: 20px; }
+        .text-profit { color: #2ec4b6; }
+        .text-loss { color: #e63946; }
+        /* ── Sidebar Overlay (mobile) ────────────────── */
+        .sidebar-overlay {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,.45);
+            z-index: 999;
+        }
+        .sidebar-overlay.show { display: block; }
+        /* ── Responsive ──────────────────────────────── */
+        .sidebar-toggle { display: none; }
+        @media (max-width: 991px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.show { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .sidebar-toggle { display: inline-flex; }
+            .content-area { padding: 1rem .75rem; }
+            .topbar { padding: .6rem .75rem; }
+            .topbar .page-title { font-size: .95rem; }
+            .stat-card .stat-value { font-size: 1.2rem; }
+            .stat-card .stat-icon { width: 40px; height: 40px; font-size: 1.1rem; }
+        }
+        @media (max-width: 575px) {
+            .content-area { padding: .75rem .5rem; }
+            .stat-card .stat-value { font-size: 1.05rem; }
+            .stat-card .stat-label { font-size: .72rem; }
+            .card-header { font-size: .85rem; padding: .6rem .75rem; }
+        }
+        /* ── Mobile-friendly filter bars ─────────────── */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        .filter-bar .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+            align-items: center;
+        }
+        @media (max-width: 575px) {
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .filter-bar .filter-group {
+                width: 100%;
+            }
+            .filter-bar .filter-group select,
+            .filter-bar .filter-group input[type="month"],
+            .filter-bar .filter-group input[type="number"] {
+                width: 100% !important;
+                flex: 1;
+            }
+            .filter-bar .btn { width: 100%; }
+        }
+        /* ── Mobile-friendly tables ──────────────────── */
+        .table th { font-weight: 600; font-size: .85rem; color: #495057; white-space: nowrap; }
+        .table td { vertical-align: middle; font-size: .9rem; }
+        @media (max-width: 575px) {
+            .table th, .table td { font-size: .78rem; padding: .4rem .35rem; }
+        }
+        .form-label { font-weight: 500; font-size: .875rem; }
+        .btn { border-radius: 8px; }
+        .pagination .page-link { border-radius: 8px; margin: 0 2px; }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="{% if current_user.is_authenticated %}{{ url_for('users.dashboard') }}{% else %}{{ url_for('auth.login') }}{% endif %}">
-                🔐 Admin Dashboard
+{% if current_user.is_authenticated %}
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="brand">
+            <i class="bi bi-wallet2"></i> FinanceManager
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">Main</div>
+            <a class="nav-link {% if request.path == '/dashboard/' %}active{% endif %}" href="{{ url_for('dashboard.index') }}">
+                <i class="bi bi-grid-1x2"></i> Dashboard
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    {% if current_user.is_authenticated %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('users.dashboard') }}">Dashboard</a>
-                        </li>
-                        {% if current_user.is_admin %}
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ url_for('users.create') }}">Create User</a>
-                            </li>
-                        {% endif %}
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
-                                {{ current_user.username }}
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="{{ url_for('users.view', user_id=current_user.id) }}">Profile</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Logout</a></li>
-                            </ul>
-                        </li>
-                    {% else %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('auth.login') }}">Login</a>
-                        </li>
-                    {% endif %}
-                </ul>
-            </div>
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">Money</div>
+            <a class="nav-link {% if '/income' in request.path %}active{% endif %}" href="{{ url_for('income.index') }}">
+                <i class="bi bi-cash-stack"></i> Income
+            </a>
+            <a class="nav-link {% if '/expenses' in request.path %}active{% endif %}" href="{{ url_for('expenses.index') }}">
+                <i class="bi bi-credit-card"></i> Expenses
+            </a>
+            <a class="nav-link {% if '/accounts' in request.path %}active{% endif %}" href="{{ url_for('accounts.index') }}">
+                <i class="bi bi-bank"></i> Accounts
+            </a>
+            <a class="nav-link {% if '/transfers' in request.path %}active{% endif %}" href="{{ url_for('transfers.index') }}">
+                <i class="bi bi-arrow-left-right"></i> Transfers
+            </a>
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">Wealth</div>
+            <a class="nav-link {% if '/investments' in request.path %}active{% endif %}" href="{{ url_for('investments.index') }}">
+                <i class="bi bi-graph-up-arrow"></i> Investments
+            </a>
+            <a class="nav-link {% if '/insurance' in request.path %}active{% endif %}" href="{{ url_for('insurance.index') }}">
+                <i class="bi bi-shield-check"></i> Insurance
+            </a>
+            <a class="nav-link {% if '/liabilities' in request.path %}active{% endif %}" href="{{ url_for('liabilities.index') }}">
+                <i class="bi bi-receipt"></i> Liabilities
+            </a>
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">Planning</div>
+            <a class="nav-link {% if '/recurring' in request.path %}active{% endif %}" href="{{ url_for('recurring.index') }}">
+                <i class="bi bi-arrow-repeat"></i> Recurring
+            </a>
+            <a class="nav-link {% if '/planning' in request.path %}active{% endif %}" href="{{ url_for('planning.index') }}">
+                <i class="bi bi-calendar-check"></i> Budget & Plan
+            </a>
+            <a class="nav-link {% if '/reports' in request.path %}active{% endif %}" href="{{ url_for('reports.index') }}">
+                <i class="bi bi-bar-chart-line"></i> Reports
+            </a>
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">System</div>
+            <a class="nav-link {% if '/notifications' in request.path %}active{% endif %}" href="{{ url_for('notifications.index') }}">
+                <i class="bi bi-bell"></i> Notifications
+                {% if unread_notification_count > 0 %}
+                    <span class="badge bg-danger ms-auto">{{ unread_notification_count }}</span>
+                {% endif %}
+            </a>
+            {% if current_user.is_admin %}
+            <a class="nav-link {% if '/users' in request.path %}active{% endif %}" href="{{ url_for('users.list_users') }}">
+                <i class="bi bi-people"></i> Users
+            </a>
+            {% endif %}
+            <a class="nav-link" href="{{ url_for('auth.logout') }}">
+                <i class="bi bi-box-arrow-left"></i> Logout
+            </a>
         </div>
     </nav>
 
-    <div class="container container-main">
+    <!-- Main content -->
+    <div class="main-content">
+        <div class="topbar">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-outline-secondary sidebar-toggle" id="sidebarToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="{{ url_for('notifications.index') }}" class="btn btn-sm btn-light position-relative">
+                    <i class="bi bi-bell"></i>
+                    {% if unread_notification_count > 0 %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                            {{ unread_notification_count }}
+                        </span>
+                    {% endif %}
+                </a>
+                <div class="dropdown">
+                    <a class="btn btn-sm btn-light dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i> <span class="d-none d-sm-inline">{{ current_user.username }}</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{{ url_for('users.view', user_id=current_user.id) }}"><i class="bi bi-person me-2"></i>Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-left me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-area">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+{% else %}
+    <!-- Login pages - no sidebar -->
+    <div class="container">
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}
-                    <div class="alert alert-{{ 'danger' if category == 'danger' else 'warning' if category == 'warning' else 'info' if category == 'info' else 'success' }} alert-dismissible fade show" role="alert">
+                    <div class="alert alert-{{ category }} alert-dismissible fade show mt-3" role="alert">
                         {{ message }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                     </div>
                 {% endfor %}
             {% endif %}
         {% endwith %}
-        
-        {% block content %}{% endblock %}
-    </div>
 
-    <footer>
-        <p>&copy; 2026 Flask Admin Dashboard. All rights reserved.</p>
-    </footer>
+        {% block content_noauth %}{% endblock %}
+    </div>
+{% endif %}
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sidebar toggle with overlay
+        (function() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const toggle = document.getElementById('sidebarToggle');
+            function closeSidebar() {
+                if (sidebar) sidebar.classList.remove('show');
+                if (overlay) overlay.classList.remove('show');
+            }
+            if (toggle) toggle.addEventListener('click', function() {
+                sidebar.classList.toggle('show');
+                overlay.classList.toggle('show');
+            });
+            if (overlay) overlay.addEventListener('click', closeSidebar);
+            // Close sidebar when a nav link is clicked (mobile)
+            document.querySelectorAll('.sidebar .nav-link').forEach(function(link) {
+                link.addEventListener('click', closeSidebar);
+            });
+        })();
+    </script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

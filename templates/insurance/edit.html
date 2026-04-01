@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Edit Insurance - Finance Manager{% endblock %}
+{% block page_title %}Edit Insurance Policy{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Insurance Type *</label>
+                            <select class="form-select" name="insurance_type" required>
+                                {% for t in insurance_types %}
+                                <option value="{{ t }}" {% if policy.insurance_type == t %}selected{% endif %}>{{ t }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Policy Number *</label>
+                            <input type="text" class="form-control" name="policy_number" value="{{ policy.policy_number }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Provider Name *</label>
+                            <input type="text" class="form-control" name="provider_name" value="{{ policy.provider_name }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Premium Amount (₹) *</label>
+                            <input type="number" step="0.01" class="form-control" name="premium_amount" value="{{ policy.premium_amount }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Premium Frequency</label>
+                            <select class="form-select" name="premium_frequency">
+                                {% for f in frequencies %}
+                                <option value="{{ f }}" {% if policy.premium_frequency == f %}selected{% endif %}>{{ f }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Coverage Amount (₹)</label>
+                            <input type="number" step="0.01" class="form-control" name="coverage_amount" value="{{ policy.coverage_amount }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Start Date *</label>
+                            <input type="date" class="form-control" name="start_date" value="{{ policy.start_date.strftime('%Y-%m-%d') }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">End Date *</label>
+                            <input type="date" class="form-control" name="end_date" value="{{ policy.end_date.strftime('%Y-%m-%d') }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Nominee Name</label>
+                            <input type="text" class="form-control" name="nominee_name" value="{{ policy.nominee_name or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Nominee Relation</label>
+                            <input type="text" class="form-control" name="nominee_relation" value="{{ policy.nominee_relation or '' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Key Benefits</label>
+                            <textarea class="form-control" name="key_benefits" rows="2">{{ policy.key_benefits or '' }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-control" name="notes" rows="2">{{ policy.notes or '' }}</textarea>
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Update Policy</button>
+                        <a href="{{ url_for('insurance.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

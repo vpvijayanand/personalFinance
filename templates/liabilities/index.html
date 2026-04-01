@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Liabilities - Finance Manager{% endblock %}
+{% block page_title %}Liabilities & Benefits{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-4">
+        <div class="card stat-card"><div class="card-body">
+            <div class="stat-label">Outstanding Loans</div>
+            <div class="stat-value text-danger">₹{{ total_outstanding|inr }}</div>
+        </div></div>
+    </div>
+    <div class="col-4">
+        <div class="card stat-card"><div class="card-body">
+            <div class="stat-label">Provident Fund</div>
+            <div class="stat-value text-success">₹{{ total_pf|inr }}</div>
+        </div></div>
+    </div>
+    <div class="col-4">
+        <div class="card stat-card"><div class="card-body">
+            <div class="stat-label">Gratuity (Est.)</div>
+            <div class="stat-value text-info">₹{{ total_gratuity|inr }}</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form class="filter-group" method="GET">
+        <select class="form-select form-select-sm" name="type" style="width:auto;" onchange="this.form.submit()">
+            <option value="">All Types</option>
+            {% for t in liability_types %}
+            <option value="{{ t }}" {% if current_type == t %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+        </select>
+    </form>
+    <a href="{{ url_for('liabilities.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add Entry</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Type</th><th>Name</th><th>Details</th><th>Amount</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in liabilities %}
+                <tr>
+                    <td><span class="badge bg-{{ 'danger' if l.liability_type == 'Loan' else 'success' if l.liability_type == 'Provident Fund' else 'info' }}">{{ l.liability_type }}</span></td>
+                    <td><strong>{{ l.name }}</strong>
+                        {% if l.loan_type %}<br><small class="text-muted">{{ l.loan_type }}</small>{% endif %}
+                    </td>
+                    <td>
+                        {% if l.liability_type == 'Loan' %}
+                            Rate: {{ l.interest_rate }}% | EMI: ₹{{ l.emi_amount|inr }}
+                            {% if l.lender_name %}<br><small>Lender: {{ l.lender_name }}</small>{% endif %}
+                        {% elif l.liability_type == 'Provident Fund' %}
+                            Employer: ₹{{ l.employer_contribution|inr }} | Employee: ₹{{ l.employee_contribution|inr }}
+                        {% elif l.liability_type == 'Gratuity' %}
+                            {% if l.eligibility_date %}Eligible: {{ l.eligibility_date.strftime('%d %b %Y') }}{% endif %}
+                        {% endif %}
+                    </td>
+                    <td class="fw-bold">
+                        {% if l.liability_type == 'Loan' %}₹{{ l.outstanding_balance|inr }}
+                        {% elif l.liability_type == 'Provident Fund' %}₹{{ l.total_balance|inr }}
+                        {% else %}₹{{ l.estimated_value|inr }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('liabilities.edit', liability_id=l.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                        <form method="POST" action="{{ url_for('liabilities.delete', liability_id=l.id) }}" class="d-inline">
+                            <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete?')"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if not liabilities %}
+<div class="text-center py-5">
+    <i class="bi bi-receipt" style="font-size:3rem;color:#ccc;"></i>
+    <p class="text-muted mt-2">No liabilities or benefits recorded</p>
+</div>
+{% endif %}
+{% endblock %}

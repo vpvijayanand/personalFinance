@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Category Breakdown{% endblock %}
+{% block page_title %}Category-wise Expense Breakdown{% endblock %}
+
+{% block content %}
+<div class="filter-bar">
+    <form class="filter-group" method="GET">
+        <select class="form-select form-select-sm" name="month" style="width:auto;">
+            {% for m in range(1, 13) %}
+            <option value="{{ m }}" {% if m == month %}selected{% endif %}>{{ ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m-1] }}</option>
+            {% endfor %}
+        </select>
+        <input type="number" class="form-control form-control-sm" name="year" value="{{ year }}" style="width:100px;">
+        <button class="btn btn-sm btn-primary">Go</button>
+    </form>
+    <a href="{{ url_for('reports.index') }}" class="btn btn-sm btn-outline-secondary">Back to Reports</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                {% if breakdown %}
+                <canvas id="catChart" height="250"></canvas>
+                {% else %}
+                <p class="text-muted text-center py-5">No data for this month</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Total: ₹{{ total|inr }}</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light"><tr><th>Category</th><th>Amount</th><th>%</th></tr></thead>
+                    <tbody>
+                        {% for b in breakdown %}
+                        <tr>
+                            <td><span class="d-inline-block rounded-circle me-2" style="width:12px;height:12px;background:{{ b.color }};"></span>{{ b.name }}</td>
+                            <td class="fw-bold">₹{{ b.total|inr }}</td>
+                            <td>{{ "{:.1f}".format(b.total / total * 100) }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if breakdown %}
+<script>
+    new Chart(document.getElementById('catChart'), {
+        type: 'doughnut',
+        data: {
+            labels: {{ breakdown|map(attribute='name')|list|tojson }},
+            datasets: [{
+                data: {{ breakdown|map(attribute='total')|list|map('float')|list|tojson }},
+                backgroundColor: {{ breakdown|map(attribute='color')|list|tojson }},
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Insurance - Finance Manager{% endblock %}
+{% block page_title %}Insurance Policies{% endblock %}
+
+{% block content %}
+<div class="filter-bar">
+    <form class="filter-group" method="GET">
+        <select class="form-select form-select-sm" name="type" style="width:auto;" onchange="this.form.submit()">
+            <option value="">All Types</option>
+            {% for t in insurance_types %}
+            <option value="{{ t }}" {% if current_type == t %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+        </select>
+    </form>
+    <a href="{{ url_for('insurance.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add Policy</a>
+</div>
+
+<div class="row g-3">
+    {% for p in policies %}
+    <div class="col-sm-6">
+        <div class="card {% if p.is_expired %}border-danger{% elif p.days_to_renewal is not none and p.days_to_renewal < 30 %}border-warning{% endif %}">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <span class="badge bg-info">{{ p.insurance_type }}</span>
+                        {% if p.is_expired %}<span class="badge bg-danger">Expired</span>{% endif %}
+                    </div>
+                    <div>
+                        <a href="{{ url_for('insurance.edit', policy_id=p.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                        <form method="POST" action="{{ url_for('insurance.delete', policy_id=p.id) }}" class="d-inline">
+                            <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete?')"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                </div>
+                <h6 class="fw-bold mb-1">{{ p.provider_name }}</h6>
+                <small class="text-muted d-block mb-2">Policy: {{ p.policy_number }}</small>
+                <div class="row text-center">
+                    <div class="col-4">
+                        <small class="text-muted d-block">Premium</small>
+                        <strong>₹{{ p.premium_amount|inr }}</strong>
+                        <small class="d-block text-muted">{{ p.premium_frequency }}</small>
+                    </div>
+                    <div class="col-4">
+                        <small class="text-muted d-block">Coverage</small>
+                        <strong>₹{{ p.coverage_amount|inr }}</strong>
+                    </div>
+                    <div class="col-4">
+                        <small class="text-muted d-block">Renewal In</small>
+                        <strong class="{% if p.days_to_renewal is not none and p.days_to_renewal < 30 %}text-danger{% endif %}">
+                            {{ p.days_to_renewal if p.days_to_renewal is not none else '-' }} days
+                        </strong>
+                    </div>
+                </div>
+                {% if p.nominee_name %}
+                <hr class="my-2">
+                <small class="text-muted">Nominee: {{ p.nominee_name }} ({{ p.nominee_relation }})</small>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-transparent">
+                <small class="text-muted">{{ p.start_date.strftime('%d %b %Y') }} → {{ p.end_date.strftime('%d %b %Y') }}</small>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if not policies %}
+<div class="text-center py-5">
+    <i class="bi bi-shield-check" style="font-size:3rem;color:#ccc;"></i>
+    <p class="text-muted mt-2">No insurance policies added</p>
+    <a href="{{ url_for('insurance.create') }}" class="btn btn-primary">Add Policy</a>
+</div>
+{% endif %}
+{% endblock %}

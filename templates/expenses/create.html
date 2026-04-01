@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Add Expense - Finance Manager{% endblock %}
+{% block page_title %}Add Expense{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Category *</label>
+                            <select class="form-select" name="category_id" id="categorySelect" required>
+                                <option value="">Select category</option>
+                                {% for c in categories %}
+                                <option value="{{ c.id }}">{{ c.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Subcategory</label>
+                            <select class="form-select" name="subcategory_id" id="subcategorySelect">
+                                <option value="">-- Select --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Amount *</label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" step="0.01" class="form-control" name="amount" id="amountField" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Date *</label>
+                            <input type="date" class="form-control" name="date" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Payment Method</label>
+                            <select class="form-select" name="payment_method">
+                                {% for pm in payment_methods %}
+                                <option value="{{ pm }}">{{ pm }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Account</label>
+                            <select class="form-select" name="account_id">
+                                <option value="">-- None --</option>
+                                {% for acc in accounts %}
+                                <option value="{{ acc.id }}">{{ acc.bank_name }} ({{ acc.account_number_masked }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Description</label>
+                            <input type="text" class="form-control" name="description" placeholder="Brief description">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Vendor Name</label>
+                            <input type="text" class="form-control" name="vendor_name" placeholder="Shop / Service provider">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Location</label>
+                            <input type="text" class="form-control" name="location" placeholder="City / Area">
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check mt-4">
+                                <input class="form-check-input" type="checkbox" name="is_recurring" id="isRecurring">
+                                <label class="form-check-label" for="isRecurring">Recurring Expense</label>
+                            </div>
+                        </div>
+
+                        <!-- EB Bill Smart Fields -->
+                        <div class="col-12" id="ebFields" style="display:none;">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6><i class="bi bi-lightning me-1"></i>EB Bill Calculator</h6>
+                                    <div class="row g-2">
+                                        <div class="col-md-3">
+                                            <label class="form-label">Month</label>
+                                            <input type="text" class="form-control" name="eb_month" placeholder="e.g. March 2026">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Units Consumed</label>
+                                            <input type="number" class="form-control" name="units_consumed" id="unitsConsumed" step="0.01">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Cost per Unit (₹)</label>
+                                            <input type="number" class="form-control" name="cost_per_unit" id="costPerUnit" step="0.01">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">&nbsp;</label>
+                                            <button type="button" class="btn btn-info d-block w-100" onclick="calcEB()">Calculate</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-control" name="notes" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save Expense</button>
+                        <a href="{{ url_for('expenses.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Load subcategories dynamically
+    document.getElementById('categorySelect').addEventListener('change', function() {
+        const catId = this.value;
+        const subSelect = document.getElementById('subcategorySelect');
+        subSelect.innerHTML = '<option value="">-- Select --</option>';
+
+        // Show EB fields if Electricity category
+        const selectedText = this.options[this.selectedIndex].text;
+        document.getElementById('ebFields').style.display = selectedText.includes('Electricity') ? '' : 'none';
+
+        if (catId) {
+            fetch(`/expenses/subcategories/${catId}`)
+                .then(r => r.json())
+                .then(data => {
+                    data.forEach(s => {
+                        const opt = document.createElement('option');
+                        opt.value = s.id;
+                        opt.textContent = s.name;
+                        subSelect.appendChild(opt);
+                    });
+                });
+        }
+    });
+
+    function calcEB() {
+        const units = parseFloat(document.getElementById('unitsConsumed').value) || 0;
+        const cost = parseFloat(document.getElementById('costPerUnit').value) || 0;
+        document.getElementById('amountField').value = (units * cost).toFixed(2);
+    }
+</script>
+{% endblock %}

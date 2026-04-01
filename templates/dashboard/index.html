@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Finance Manager{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-label">Net Worth</div>
+                        <div class="stat-value {% if net_worth >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            ₹{{ net_worth|inr }}
+                        </div>
+                    </div>
+                    <div class="stat-icon d-none d-sm-flex" style="background:linear-gradient(135deg,#4361ee,#3f37c9);">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-label">Bank Balance</div>
+                        <div class="stat-value">₹{{ total_bank_balance|inr }}</div>
+                    </div>
+                    <div class="stat-icon d-none d-sm-flex" style="background:linear-gradient(135deg,#2ec4b6,#1a936f);">
+                        <i class="bi bi-bank"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-label">Investments</div>
+                        <div class="stat-value">₹{{ total_investments|inr }}</div>
+                    </div>
+                    <div class="stat-icon d-none d-sm-flex" style="background:linear-gradient(135deg,#f77f00,#e63946);">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-label">Liabilities</div>
+                        <div class="stat-value text-danger">₹{{ total_liabilities|inr }}</div>
+                    </div>
+                    <div class="stat-icon d-none d-sm-flex" style="background:linear-gradient(135deg,#e63946,#d62828);">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Monthly Income / Expense / Savings -->
+<div class="row g-3 mb-4">
+    <div class="col-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="stat-label">This Month Income</div>
+                <div class="stat-value text-success">₹{{ monthly_income|inr }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="stat-label">This Month Expenses</div>
+                <div class="stat-value text-danger">₹{{ monthly_expense|inr }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="stat-label">This Month Savings</div>
+                <div class="stat-value {% if monthly_savings >= 0 %}text-success{% else %}text-danger{% endif %}">
+                    ₹{{ monthly_savings|inr }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-8 col-md-7">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-bar-chart me-2"></i>Income vs Expense Trend (6 Months)
+            </div>
+            <div class="card-body">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-5">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-pie-chart me-2"></i>Expense Breakdown
+            </div>
+            <div class="card-body">
+                {% if expense_breakdown %}
+                <canvas id="expenseChart"></canvas>
+                {% else %}
+                <p class="text-muted text-center py-4">No expenses this month</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Accounts & Recent Transactions -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-bank me-2"></i>Accounts</span>
+                <a href="{{ url_for('accounts.create') }}" class="btn btn-sm btn-primary">+ Add</a>
+            </div>
+            <div class="card-body p-0">
+                {% if accounts %}
+                <div class="list-group list-group-flush">
+                    {% for acc in accounts %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ acc.bank_name }}</strong>
+                            <br><small class="text-muted">{{ acc.account_type }} • {{ acc.account_number_masked }}</small>
+                        </div>
+                        <span class="fw-bold {% if acc.current_balance >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            ₹{{ acc.current_balance|inr2 }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">No accounts yet</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-clock-history me-2"></i>Recent Transactions</div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for inc in recent_incomes %}
+                    <div class="list-group-item d-flex justify-content-between">
+                        <div>
+                            <span class="badge bg-success me-1">IN</span>
+                            {{ inc.source_name }}
+                            <br><small class="text-muted">{{ inc.date.strftime('%d %b %Y') }}</small>
+                        </div>
+                        <span class="text-success fw-bold">+₹{{ inc.amount|inr2 }}</span>
+                    </div>
+                    {% endfor %}
+                    {% for exp in recent_expenses %}
+                    <div class="list-group-item d-flex justify-content-between">
+                        <div>
+                            <span class="badge bg-danger me-1">OUT</span>
+                            {{ exp.description or (exp.category.name if exp.category else 'Expense') }}
+                            <br><small class="text-muted">{{ exp.date.strftime('%d %b %Y') }}</small>
+                        </div>
+                        <span class="text-danger fw-bold">-₹{{ exp.amount|inr2 }}</span>
+                    </div>
+                    {% endfor %}
+                    {% if not recent_incomes and not recent_expenses %}
+                    <p class="text-muted text-center py-3">No transactions yet</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notifications & Insurance Renewals -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-bell me-2"></i>Notifications</div>
+            <div class="card-body p-0">
+                {% if notifications %}
+                <div class="list-group list-group-flush">
+                    {% for n in notifications %}
+                    <a href="{{ url_for('notifications.mark_read', notif_id=n.id) }}" class="list-group-item list-group-item-action list-group-item-{{ n.notification_type }}">
+                        <strong>{{ n.title }}</strong><br>
+                        <small>{{ n.message }}</small>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">No new notifications</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-shield-exclamation me-2"></i>Upcoming Renewals</div>
+            <div class="card-body p-0">
+                {% if upcoming_insurances %}
+                <div class="list-group list-group-flush">
+                    {% for ins in upcoming_insurances %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ ins.insurance_type }}</strong> - {{ ins.provider_name }}
+                            <br><small class="text-muted">Policy: {{ ins.policy_number }}</small>
+                        </div>
+                        <span class="badge bg-warning text-dark">{{ ins.days_to_renewal }} days</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">No upcoming renewals</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Income vs Expense Trend Chart
+    const trendCtx = document.getElementById('trendChart');
+    if (trendCtx) {
+        new Chart(trendCtx, {
+            type: 'bar',
+            data: {
+                labels: {{ trend_labels|tojson }},
+                datasets: [
+                    { label: 'Income', data: {{ trend_income|tojson }}, backgroundColor: 'rgba(46,196,182,0.8)', borderRadius: 6 },
+                    { label: 'Expense', data: {{ trend_expense|tojson }}, backgroundColor: 'rgba(230,57,70,0.8)', borderRadius: 6 },
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } },
+                scales: { y: { beginAtZero: true, ticks: { callback: v => '₹' + v.toLocaleString('en-IN') } } }
+            }
+        });
+    }
+
+    // Expense Breakdown Pie Chart
+    {% if expense_breakdown %}
+    const expCtx = document.getElementById('expenseChart');
+    if (expCtx) {
+        new Chart(expCtx, {
+            type: 'doughnut',
+            data: {
+                labels: {{ expense_breakdown|map(attribute=0)|list|tojson }},
+                datasets: [{
+                    data: {{ expense_breakdown|map(attribute=2)|list|map('float')|list|tojson }},
+                    backgroundColor: {{ expense_breakdown|map(attribute=1)|list|tojson }},
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+                }
+            }
+        });
+    }
+    {% endif %}
+</script>
+{% endblock %}

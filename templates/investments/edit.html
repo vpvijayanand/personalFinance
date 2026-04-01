@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Edit Investment - Finance Manager{% endblock %}
+{% block page_title %}Edit Investment{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Investment Type *</label>
+                            <select class="form-select" name="investment_type" required>
+                                {% for t in investment_types %}
+                                <option value="{{ t }}" {% if investment.investment_type == t %}selected{% endif %}>{{ t }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Name *</label>
+                            <input type="text" class="form-control" name="name" value="{{ investment.name }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Symbol</label>
+                            <input type="text" class="form-control" name="symbol" value="{{ investment.symbol or '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Quantity</label>
+                            <input type="number" step="0.01" class="form-control" name="quantity" value="{{ investment.quantity }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Buy Price</label>
+                            <input type="number" step="0.01" class="form-control" name="buy_price" value="{{ investment.buy_price }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Current Price</label>
+                            <input type="number" step="0.01" class="form-control" name="current_price" value="{{ investment.current_price }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Buy Date</label>
+                            <input type="date" class="form-control" name="buy_date" value="{{ investment.buy_date.strftime('%Y-%m-%d') if investment.buy_date else '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">NAV</label>
+                            <input type="number" step="0.0001" class="form-control" name="nav" value="{{ investment.nav or '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Units</label>
+                            <input type="number" step="0.001" class="form-control" name="units" value="{{ investment.units or '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check mt-4">
+                                <input class="form-check-input" type="checkbox" name="is_sip" {% if investment.is_sip %}checked{% endif %}>
+                                <label class="form-check-label">SIP</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">SIP Amount</label>
+                            <input type="number" step="0.01" class="form-control" name="sip_amount" value="{{ investment.sip_amount or '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Interest Rate (%)</label>
+                            <input type="number" step="0.01" class="form-control" name="interest_rate" value="{{ investment.interest_rate }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Duration (Months)</label>
+                            <input type="number" class="form-control" name="duration_months" value="{{ investment.duration_months or '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Maturity Date</label>
+                            <input type="date" class="form-control" name="maturity_date" value="{{ investment.maturity_date.strftime('%Y-%m-%d') if investment.maturity_date else '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Payout Frequency</label>
+                            <select class="form-select" name="payout_frequency">
+                                <option value="">Select</option>
+                                {% for f in frequencies %}
+                                <option value="{{ f }}" {% if investment.payout_frequency == f %}selected{% endif %}>{{ f }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <!-- Chit Fund fields -->
+                        <div class="col-md-3">
+                            <label class="form-label">Chit Value (₹)</label>
+                            <input type="number" step="0.01" class="form-control" name="chit_value" value="{{ investment.chit_value or '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Monthly Instalment (₹)</label>
+                            <input type="number" step="0.01" class="form-control" name="monthly_installment" value="{{ investment.monthly_installment or '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Total Months</label>
+                            <input type="number" class="form-control" name="total_months" value="{{ investment.total_months or '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Months Paid</label>
+                            <input type="number" class="form-control" name="months_paid" value="{{ investment.months_paid or '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Chit Organizer</label>
+                            <input type="text" class="form-control" name="chit_organizer" value="{{ investment.chit_organizer or '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Sector</label>
+                            <input type="text" class="form-control" name="sector" value="{{ investment.sector or '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Broker</label>
+                            <input type="text" class="form-control" name="broker_name" value="{{ investment.broker_name or '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Linked Account</label>
+                            <select class="form-select" name="account_id">
+                                <option value="">-- None --</option>
+                                {% for acc in accounts %}
+                                <option value="{{ acc.id }}" {% if investment.account_id == acc.id %}selected{% endif %}>{{ acc.bank_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-control" name="notes" rows="2">{{ investment.notes or '' }}</textarea>
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Update</button>
+                        <a href="{{ url_for('investments.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

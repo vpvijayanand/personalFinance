@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Add Investment - Finance Manager{% endblock %}
+{% block page_title %}Add Investment{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Investment Type *</label>
+                            <select class="form-select" name="investment_type" id="invType" required>
+                                <option value="">Select type</option>
+                                {% for t in investment_types %}
+                                <option value="{{ t }}">{{ t }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Name *</label>
+                            <input type="text" class="form-control" name="name" required placeholder="Stock / Fund / Bond name">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Symbol / Ticker</label>
+                            <input type="text" class="form-control" name="symbol" placeholder="e.g. RELIANCE, INFY" style="text-transform:uppercase;">
+                        </div>
+                        <!-- Stock fields -->
+                        <div class="col-md-3 stock-field">
+                            <label class="form-label">Quantity</label>
+                            <input type="number" step="0.01" class="form-control" name="quantity">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Buy Price (₹)</label>
+                            <input type="number" step="0.01" class="form-control" name="buy_price">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Current Price (₹)</label>
+                            <input type="number" step="0.01" class="form-control" name="current_price">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Buy Date</label>
+                            <input type="date" class="form-control" name="buy_date">
+                        </div>
+                        <!-- MF fields -->
+                        <div class="col-md-3 mf-field" style="display:none;">
+                            <label class="form-label">NAV</label>
+                            <input type="number" step="0.0001" class="form-control" name="nav">
+                        </div>
+                        <div class="col-md-3 mf-field" style="display:none;">
+                            <label class="form-label">Units</label>
+                            <input type="number" step="0.001" class="form-control" name="units">
+                        </div>
+                        <div class="col-md-3 mf-field" style="display:none;">
+                            <div class="form-check mt-4">
+                                <input class="form-check-input" type="checkbox" name="is_sip" id="isSip">
+                                <label class="form-check-label" for="isSip">SIP Investment</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mf-field" style="display:none;">
+                            <label class="form-label">SIP Amount</label>
+                            <input type="number" step="0.01" class="form-control" name="sip_amount">
+                        </div>
+                        <!-- Bond fields -->
+                        <div class="col-md-3 bond-field" style="display:none;">
+                            <label class="form-label">Interest Rate (%)</label>
+                            <input type="number" step="0.01" class="form-control" name="interest_rate">
+                        </div>
+                        <div class="col-md-3 bond-field" style="display:none;">
+                            <label class="form-label">Duration (Months)</label>
+                            <input type="number" class="form-control" name="duration_months">
+                        </div>
+                        <div class="col-md-3 bond-field" style="display:none;">
+                            <label class="form-label">Maturity Date</label>
+                            <input type="date" class="form-control" name="maturity_date">
+                        </div>
+                        <div class="col-md-3 bond-field" style="display:none;">
+                            <label class="form-label">Payout Frequency</label>
+                            <select class="form-select" name="payout_frequency">
+                                <option value="">Select</option>
+                                {% for f in frequencies %}
+                                <option value="{{ f }}">{{ f }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <!-- Chit Fund fields -->
+                        <div class="col-md-3 chit-field" style="display:none;">
+                            <label class="form-label">Chit Value (₹) *</label>
+                            <input type="number" step="0.01" class="form-control" name="chit_value" placeholder="e.g. 1,00,000">
+                        </div>
+                        <div class="col-md-3 chit-field" style="display:none;">
+                            <label class="form-label">Monthly Instalment (₹) *</label>
+                            <input type="number" step="0.01" class="form-control" name="monthly_installment" placeholder="e.g. 5,000">
+                        </div>
+                        <div class="col-md-3 chit-field" style="display:none;">
+                            <label class="form-label">Total Months *</label>
+                            <input type="number" class="form-control" name="total_months" placeholder="e.g. 20">
+                        </div>
+                        <div class="col-md-3 chit-field" style="display:none;">
+                            <label class="form-label">Months Paid</label>
+                            <input type="number" class="form-control" name="months_paid" value="0">
+                        </div>
+                        <div class="col-md-4 chit-field" style="display:none;">
+                            <label class="form-label">Chit Organizer</label>
+                            <input type="text" class="form-control" name="chit_organizer" placeholder="Who runs the chit?">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Sector</label>
+                            <input type="text" class="form-control" name="sector" placeholder="e.g. IT, Banking">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Broker</label>
+                            <input type="text" class="form-control" name="broker_name" placeholder="e.g. Zerodha, Groww">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Linked Account</label>
+                            <select class="form-select" name="account_id">
+                                <option value="">-- None --</option>
+                                {% for acc in accounts %}
+                                <option value="{{ acc.id }}">{{ acc.bank_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-control" name="notes" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save Investment</button>
+                        <a href="{{ url_for('investments.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('invType').addEventListener('change', function() {
+        const v = this.value;
+        document.querySelectorAll('.mf-field').forEach(e => e.style.display = v === 'Mutual Fund' ? '' : 'none');
+        document.querySelectorAll('.bond-field').forEach(e => e.style.display = ['Bond','Fixed Deposit','Recurring Deposit'].includes(v) ? '' : 'none');
+        document.querySelectorAll('.stock-field').forEach(e => e.style.display = v === 'Stock' ? '' : 'none');
+        document.querySelectorAll('.chit-field').forEach(e => e.style.display = v === 'Private Chit' ? '' : 'none');
+    });
+</script>
+{% endblock %}

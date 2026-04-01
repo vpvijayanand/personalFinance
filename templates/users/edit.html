@@ -1,51 +1,41 @@
 {% extends "base.html" %}
-
-{% block title %}Edit User - Flask Admin Dashboard{% endblock %}
+{% block title %}Edit User - Finance Manager{% endblock %}
+{% block page_title %}Edit User: {{ user.username }}{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card">
-            <div class="card-header bg-primary text-white">
-                <h4 class="mb-0">Edit User: {{ user.username }}</h4>
-            </div>
-            <div class="card-body">
+            <div class="card-body p-4">
                 <form method="POST">
-                    <div class="mb-3">
-                        <label for="username" class="form-label">Username</label>
-                        <input type="text" class="form-control" id="username" name="username" value="{{ user.username }}" required>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Username *</label>
+                            <input type="text" class="form-control" name="username" value="{{ user.username }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email *</label>
+                            <input type="email" class="form-control" name="email" value="{{ user.email }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" name="full_name" value="{{ user.full_name or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check mt-4">
+                                <input class="form-check-input" type="checkbox" name="is_admin" id="isAdmin" {% if user.is_admin %}checked{% endif %}>
+                                <label class="form-check-label" for="isAdmin">Admin User</label>
+                            </div>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label for="email" class="form-label">Email Address</label>
-                        <input type="email" class="form-control" id="email" name="email" value="{{ user.email }}" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Account Created</label>
-                        <input type="text" class="form-control" value="{{ user.created_at.strftime('%Y-%m-%d %H:%M:%S') }}" disabled>
-                        <small class="text-muted">Read-only field</small>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Last Updated</label>
-                        <input type="text" class="form-control" value="{{ user.updated_at.strftime('%Y-%m-%d %H:%M:%S') }}" disabled>
-                        <small class="text-muted">Read-only field</small>
-                    </div>
-                    <div class="mb-3 form-check">
-                        <input type="checkbox" class="form-check-input" id="is_admin" name="is_admin" {% if user.is_admin %}checked{% endif %}>
-                        <label class="form-check-label" for="is_admin">
-                            Admin privileges
-                        </label>
-                        <small class="text-muted d-block">Check this box to grant admin access to this user</small>
-                    </div>
-                    <div class="alert alert-info" role="alert">
-                        <strong>Note:</strong> Password changes are not available through this form. Use the reset password feature or contact support.
-                    </div>
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-success">Save Changes</button>
-                        <a href="{{ url_for('users.dashboard') }}" class="btn btn-secondary">Cancel</a>
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save Changes</button>
+                        <a href="{{ url_for('users.list_users') }}" class="btn btn-outline-secondary">Cancel</a>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
 {% endblock %}
