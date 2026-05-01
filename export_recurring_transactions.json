@@ -1,0 +1,21 @@
+[
+  {
+    "id": 1,
+    "user_id": 1,
+    "name": "Top Main House",
+    "transaction_type": "income",
+    "amount": 5000.0,
+    "frequency": "Monthly",
+    "category_id": null,
+    "income_type": "Rental Income",
+    "account_id": 2,
+    "start_date": "2026-03-31",
+    "end_date": null,
+    "next_execution_date": "2026-03-31",
+    "auto_post": true,
+    "status": "Active",
+    "notes": "",
+    "created_at": "2026-03-31T09:48:54.712846",
+    "updated_at": "2026-03-31T09:49:07.093103"
+  }
+]

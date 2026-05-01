@@ -1,0 +1,13 @@
+[
+  {
+    "id": 1,
+    "username": "admin",
+    "email": "admin@example.com",
+    "password_hash": "scrypt:32768:8:1$zY1T4dBNWn00eBCB$add06a110c62a98fc4d7fb3be67350bc41fe26a834ea85809a0cb0c43a0d6905bfdc8bf56a715d819a47cb3e0cb042113446844d8e68518604f222b843c00158",
+    "full_name": "Administrator",
+    "is_admin": true,
+    "is_active_user": true,
+    "created_at": "2026-03-31T06:27:23.666864",
+    "updated_at": "2026-03-31T06:27:23.666864"
+  }
+]

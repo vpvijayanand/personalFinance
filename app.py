@@ -2,6 +2,7 @@ from flask import Flask, redirect, url_for
 from flask_login import current_user, LoginManager
 from flask_migrate import Migrate
 import os
+from urllib.parse import quote_plus
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -17,7 +18,7 @@ def create_app():
     app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'your-secret-key-change-in-production')
 
     db_user = os.getenv('DB_USER', 'postgres')
-    db_password = os.getenv('DB_PASSWORD', 'postgres')
+    db_password = quote_plus(os.getenv('DB_PASSWORD', 'postgres'))
     db_host = os.getenv('DB_HOST', 'localhost')
     db_port = os.getenv('DB_PORT', '5432')
     db_name = os.getenv('DB_NAME', 'financial_db')

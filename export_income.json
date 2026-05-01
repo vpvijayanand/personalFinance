@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "user_id": 1,
+    "income_type": "Rental Income",
+    "source_name": "Karur Main Top House",
+    "amount": 5000.0,
+    "date": "2026-03-31",
+    "frequency": "Monthly",
+    "is_taxable": false,
+    "account_id": 2,
+    "notes": "House rent for Karur Main Top House",
+    "metadata_json": {},
+    "created_at": "2026-03-31T07:04:26.167101",
+    "updated_at": "2026-03-31T07:04:26.167101"
+  },
+  {
+    "id": 2,
+    "user_id": 1,
+    "income_type": "Rental Income",
+    "source_name": "Karur Main House",
+    "amount": 7000.0,
+    "date": "2026-03-31",
+    "frequency": "Monthly",
+    "is_taxable": false,
+    "account_id": 2,
+    "notes": "Karur Big house rent ",
+    "metadata_json": {},
+    "created_at": "2026-03-31T07:05:12.841140",
+    "updated_at": "2026-03-31T07:05:12.841140"
+  },
+  {
+    "id": 3,
+    "user_id": 1,
+    "income_type": "Salary",
+    "source_name": "Worldline",
+    "amount": 230000.0,
+    "date": "2026-03-31",
+    "frequency": "Monthly",
+    "is_taxable": false,
+    "account_id": 1,
+    "notes": "",
+    "metadata_json": {},
+    "created_at": "2026-03-31T07:06:39.777563",
+    "updated_at": "2026-03-31T07:06:39.777563"
+  }
+]
